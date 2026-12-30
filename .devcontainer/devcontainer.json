@@ -1,0 +1,25 @@
+{
+  "name": "Repair Order Parts",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "postCreateCommand": "npm install -g pnpm@11.29.1 @shopify/cli@5.2.9 && pnpm install --frozen-lockfile && pnpm exec prisma generate",
+  // The simulated shop system. The app itself gets its address from Shopify's tool.
+  "forwardPorts": [4127],
+  "portsAttributes": {
+    "4127": { "label": "Shop system", "onAutoForward": "silent" }
+  },
+  // Names only. The values are typed into GitHub's own secrets page.
+  "secrets": {
+    "DATABASE_URL": {
+      "description": "Neon, dev branch only, pooled connection string. Never production."
+    },
+    "DIRECT_URL": {
+      "description": "Neon, dev branch only, direct connection string. Never production."
+    },
+    "SHOP_SYSTEM_SECRET_CEDAR_STREET_AUTO": {
+      "description": "Random text of at least 32 characters."
+    },
+    "SHOP_SYSTEM_SECRET_TIN_LANTERN_GARAGE": {
+      "description": "Random text of at least 32 characters, different from Cedar's."
+    }
+  }
+}

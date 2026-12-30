@@ -1,0 +1,247 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled: the app and the scripts
+  directUrl = env("DIRECT_URL") // direct: setting up tables
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+// One row per order to make. Saved before anything is sent to Shopify.
+// The migrations also have rules Prisma cannot show here: only one row per
+// store and part can have holdsTurn, status must be a known word, and a row for
+// a job's part must have the buyer, the price, the PO number and the car.
+model OrderRequest {
+  id            String    @id // the request number, also the tag in Shopify
+  shop          String
+  variantId     String
+  locationId    String // the store location the part must come from
+  locationName  String
+  status        String    @default("waiting")
+  attempt       Int       @default(0) // goes up each time a program takes the turn
+  holdsTurn     Boolean   @default(false)
+  aliveAt       DateTime? @db.Timestamptz(3) // last sign of life from the turn's program
+  claimedAt     DateTime? @db.Timestamptz(6) // the first yes, and the place in line
+  draftId       String?   @unique // the only draft that may ever be completed
+  orderId       String?   @unique
+  orderName     String?
+  stockBefore   Json? // set when a complete is sent, so an order can exist
+  reservedUntil DateTime? @db.Timestamptz(3) // a reservation may exist until then
+  stockFree     Json? // the stock just before that reservation
+  message       String?
+  reasonCode    String? // why it stopped, from the list in shop-results.server.mjs
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  // What to order, as it was at the yes. Empty in M0's old rows.
+  partRequestId     String?      @unique
+  partRequest       PartRequest? @relation(fields: [partRequestId], references: [id], onDelete: Restrict)
+  companyLocationId String?
+  companyContactId  String?
+  priceCents        Int? // the price that was seen. Another price stops it.
+  poNumber          String?
+  vehicle           String?
+}
+
+// A repair shop, set up by scripts/m2-people.mjs.
+model Shop {
+  id                String       @id // such as "cedar-street-auto"
+  name              String
+  store             String // the Shopify store it buys from
+  companyLocationId String       @unique
+  companyContactId  String? // the shop's orders are always in this contact's name
+  markupBps         Int? // on parts, in basis points: 4000 is 40%
+  checksFirst       Boolean      @default(true) // a yes by link waits for an advisor
+  people            ShopPerson[]
+  names             ShopName[]
+  jobs              Job[]
+  results           ShopResult[]
+}
+
+// Who may see a shop's jobs. Shopify's customer id is the login. The migration
+// also has a rule that the role is "mechanic", "advisor" or "shop-owner".
+model ShopPerson {
+  customerId String @id
+  shopId     String
+  shop       Shop   @relation(fields: [shopId], references: [id])
+  role       String
+}
+
+// Who can take a phone call. Several people share one login, so a yes also
+// has a name from this list.
+model ShopName {
+  shopId String
+  shop   Shop   @relation(fields: [shopId], references: [id])
+  name   String
+
+  @@id([shopId, name])
+}
+
+// One row per job. A repeated message, or the same job under a new message
+// number, never adds a second row, and only a higher change number changes it.
+// The migration also has a rule that approvedCents is never negative.
+model Job {
+  id                String        @id @default(uuid())
+  shopId            String
+  shop              Shop          @relation(fields: [shopId], references: [id])
+  messageNumber     String // the last message that changed this job
+  repairOrderNumber String
+  vehicle           String
+  vin               String
+  work              String
+  approvedCents     Int // whole cents
+  isOpen            Boolean
+  changeNumber      BigInt
+  receivedAt        DateTime      @default(now()) @db.Timestamptz(3)
+  includedYeses     String[]      @default([]) // yeses that approvedCents already has in it
+  partRequests      PartRequest[]
+
+  @@unique([shopId, repairOrderNumber])
+  @@unique([shopId, messageNumber])
+}
+
+// A part someone asked for on a job, with the price and stock they saw. It is
+// started, then sent to the car owner, then declined, expired, or ordering after
+// a yes. If the shop owner chose that, a yes by link is waiting first, until an
+// advisor decides. A withdrawn link makes it started again. It can be removed before that. The order's row says how it ends:
+// ordered, stopped or needs_person. The migrations also have rules
+// Prisma cannot show: one OPEN request per job and part, a known status and
+// role, a price above 0, a stock above 0 or empty (unknown), and who and when
+// for a removed one.
+model PartRequest {
+  id            String        @id
+  jobId         String
+  job           Job           @relation(fields: [jobId], references: [id])
+  status        String        @default("started")
+  variantId     String
+  sku           String
+  title         String
+  pictureUrl    String?
+  priceCents    Int // whole cents, exactly as Shopify gave it
+  locationId    String // the store location the stock was read for
+  stockSeen     Int?
+  readAt        DateTime      @db.Timestamptz(3) // when Shopify was asked
+  requestedBy   String // customer id
+  requestedRole String
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  removedBy     String? // customer id
+  removedAt     DateTime?     @db.Timestamptz(3)
+  decidedBy     String? // customer id: "Order it" or "Don't order it"
+  decidedAt     DateTime?     @db.Timestamptz(3)
+  stopReason    String? // only with "Don't order it", at most 200 characters
+  offerId       String?       @unique // the only offer that can still be answered
+  offer         Offer?        @relation("current", fields: [offerId], references: [id], onDelete: Restrict)
+  offers        Offer[]       @relation("all")
+  phoneYes      PhoneYes?
+  orderRequest  OrderRequest?
+  results       ShopResult[]
+}
+
+// What the car owner is asked, fixed when it is sent, and the answer. With a
+// link, or read aloud on the phone: then codeHash and expiresAt are empty. The
+// migration also has rules for the prices and for a whole answer.
+model Offer {
+  id                 String       @id
+  partRequestId      String
+  partRequest        PartRequest  @relation("all", fields: [partRequestId], references: [id])
+  currentOf          PartRequest? @relation("current")
+  shopPriceCents     Int
+  markupBps          Int
+  ownerPriceCents    Int // the shop's price with the markup, rounded once
+  laborCents         Int
+  codeHash           String?      @unique // SHA-256. The code itself is never saved.
+  sentBy             String // customer id
+  sentRole           String
+  sentAt             DateTime     @default(now()) @db.Timestamptz(3)
+  expiresAt          DateTime?    @db.Timestamptz(3)
+  answer             String? // "yes" or "no", the first one only
+  answeredHow        String? // "link" or "phone"
+  answeredName       String? // typed by the car owner, or who took the call
+  answeredAt         DateTime?    @db.Timestamptz(3)
+  answeredTotalCents Int? // the total on the screen, or read aloud
+  note               String? // for the car owner, at most 500 characters
+  withdrawnBy        String? // customer id. Only before there is an answer.
+  withdrawnAt        DateTime?    @db.Timestamptz(3)
+  photo              OfferPhoto?
+}
+
+// The photo of a link, saved together with it and never changed. A new JPEG that
+// the app made, without the place. The migration also has a rule for its size.
+model OfferPhoto {
+  offerId String @id
+  offer   Offer  @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  picture Bytes
+  width   Int
+  height  Int
+}
+
+// How a request ended, for the shop's own software. Saved in the same step that
+// ends the request, and sent until the shop system confirms it. A request that
+// needed a person can get a second one, which replaces the first. The car
+// owner's yes or no is one too, saved together with the answer. The migration
+// also has a rule that the outcome must be a known word.
+model ShopResult {
+  id            String      @id // its own number, in the message too
+  place         BigInt      @unique @default(autoincrement())
+  shopId        String
+  shop          Shop        @relation(fields: [shopId], references: [id])
+  partRequestId String
+  partRequest   PartRequest @relation(fields: [partRequestId], references: [id])
+  outcome       String
+  message       String // the exact message, as JSON
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  receivedAt    DateTime?   @db.Timestamptz(3) // empty: not confirmed yet
+
+  @@unique([partRequestId, outcome])
+}
+
+// The car owner's yes on the phone. Saved once, before anything is ordered.
+model PhoneYes {
+  partRequestId String      @id
+  partRequest   PartRequest @relation(fields: [partRequestId], references: [id])
+  name          String // who took the call, from the shop's list
+  customerId    String // the login that recorded it
+  priceCents    Int // the price on the page
+  saidAt        DateTime    @default(now()) @db.Timestamptz(3)
+}
+
+// NOT USED since M3: "Offer" took its place. The rows are M0's invented tests.
+// Item 6: one row per approval link. The code itself is never saved. The
+// migration also has a rule that the answer can only be "yes" or "no".
+model Approval {
+  codeHash   String    @id // SHA-256 of the code in the link
+  shopName   String
+  car        String
+  part       String
+  totalCents Int
+  expiresAt  DateTime  @db.Timestamptz(3)
+  answer     String? // from the first tap only
+  answeredAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+}
