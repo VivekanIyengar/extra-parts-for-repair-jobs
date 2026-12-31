@@ -2,8 +2,7 @@
 
 **When a repair shop finds more damage, the car owner gets one clear question. Their yes becomes one order at the parts store, once the shop has checked the part.** It is a working Shopify app, tried on a development store. No real shop uses it yet.
 
-<a href="docs/video/extra-parts-demo.mp4"><img src="docs/images/video-cover.jpg" alt="Play the video: the car owner’s phone, with a photo of the broken sensor and the new total" width="640"></a>
-
+https://github.com/user-attachments/assets/9a3f2dc1-9230-441f-b8e7-08982032fbf0
 **Video, 2 minutes 17 seconds, with captions:** from my brake repair to the order in Shopify. In this recording the shop orders at once, without the advisor’s check. It is cut for length, and private details are covered.
 
 ## Why I built it
