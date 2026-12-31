@@ -2,7 +2,7 @@
 
 Vivekan Iyengar, December 2026
 
-**The answer: run a 30-day trial with one parts store and two repair shops, and build nothing new until it ends.** The product is a Shopify app. When a repair shop finds more damage, the car owner gets one clear question, and their yes becomes one order at the parts store.
+**The answer: run a 30-day trial with one parts store and two repair shops, and build only what the trial needs: hosting, and a simple page to enter jobs by hand.** The product is a Shopify app. When a repair shop finds more damage, the car owner gets one clear question, and their yes becomes one order at the parts store.
 
 Three reasons:
 
@@ -67,7 +67,7 @@ The parts store never sees the car owner’s price or the shop’s markup. The c
 
 ## The trial
 
-One parts store that sells on Shopify, two repair shops, 30 days, and jobs entered by hand.
+One parts store that sells on Shopify, two repair shops, 30 days, and jobs entered by hand. Hosting and the page to enter jobs are not built yet.
 
 | | What I would measure |
 | --- | --- |

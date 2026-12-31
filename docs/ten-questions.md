@@ -1,6 +1,6 @@
 # Ten risky questions, answered before building
 
-Before building the app, I listed what could kill the idea and tested it on a real Shopify development store. **All ten were answered, and the answers changed the design.** Tested on December 24 to 26, 2026.
+Before building the app, I listed what could kill the idea and tested it on a Shopify development store. **All ten were answered, and the answers changed the design.** Tested on December 24 to 26, 2026.
 
 | # | Question | Answer |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Before building the app, I listed what could kill the idea and tested it on a re
 | 2 | Does the stock come from the chosen location? | **Yes,** once the store is set up correctly |
 | 3 | Is the last part sold only once? | **Only if the app reserves first, then checks,** and orders one at a time |
 | 4 | Does the app know which customer is logged in? | **Yes.** Still right after 39 hours in one browser |
-| 5 | Do two yeses, a crash or a lost reply still make one order? | **Yes.** Five runs on the real store |
+| 5 | Do two yeses, a crash or a lost reply still make one order? | **Yes.** Five runs on the development store |
 | 6 | Does the car owner’s page open on a phone without a login? | **Yes,** on an iPhone on mobile data |
 | 7 | Can the parts counter see which car the part is for? | **Yes,** once the app also writes it in the order’s note |
 | 8 | Does the app stay connected when its access expires? | **Yes,** also when two programs renew at the same moment |

@@ -56,16 +56,16 @@ flowchart TD
 
 ## The cases that matter most
 
-“Real store” means seen on a Shopify development store. “Automatic test” means a stand-in for Shopify, which cannot prove how Shopify itself behaves.
+“Development store” means seen on a Shopify development store, not in a real shop. “Automatic test” means a stand-in for Shopify, which cannot prove how Shopify itself behaves.
 
 | What goes wrong | What happens | Seen on |
 | --- | --- | --- |
-| Two people say yes at the same moment | One order | Real store |
-| The app crashes before or after placing the order | Another program finds the slip and finishes. Still one order | Real store |
-| Shopify’s answer is lost | The app looks for the order before doing anything else | Real store |
-| Two requests want the last part | One is ordered. The other is told it is sold out | Real store |
-| A website customer buys the last part first | Nothing is ordered, and the shop is told why | Real store |
-| Shopify sends the order to the wrong location | The app moves it | Real store |
+| Two people say yes at the same moment | One order | Development store |
+| The app crashes before or after placing the order | Another program finds the slip and finishes. Still one order | Development store |
+| Shopify’s answer is lost | The app looks for the order before doing anything else | Development store |
+| Two requests want the last part | One is ordered. The other is told it is sold out | Development store |
+| A website customer buys the last part first | Nothing is ordered, and the shop is told why | Development store |
+| Shopify sends the order to the wrong location | The app moves it | Development store |
 | The price changed after the yes | Nothing is ordered, and the shop is told why | Automatic test |
 | A messaging app opens the link to preview it | Nothing. Only a tap is an answer | Development database |
 | The advisor withdraws the link while the car owner taps yes | The first one counts | Automatic test |

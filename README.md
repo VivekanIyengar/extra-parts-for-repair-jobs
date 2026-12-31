@@ -43,7 +43,7 @@ Links for approving repairs are not new. What this adds is what comes after the 
 - **Shopify gave the order the right price, but not the payment terms.** Now the app adds them.
 - **Reserving the last part did not protect it.** Two reservations both became orders. Now the app reserves, checks, and orders each part one at a time.
 
-These came from [ten risky questions](docs/ten-questions.md), answered on a real Shopify store. The hardest rule: **one yes can never make two orders**, even after a double tap or a crash. [What can go wrong](docs/failures.md)
+These came from [ten risky questions](docs/ten-questions.md), answered on a Shopify development store. The hardest rule: **one yes can never make two orders**, even after a double tap or a crash. [What can go wrong](docs/failures.md)
 
 ## The bigger idea
 
@@ -51,13 +51,13 @@ These came from [ten risky questions](docs/ten-questions.md), answered on a real
 
 ## What I would do next
 
-Not more features. First, find out if shops use it: one parts store, two repair shops, 30 days, and jobs entered by hand. I would stop if both shops go back to their old way within two weeks, or if the store wins no more extra parts than before.
+Build only what a trial needs, then find out if shops use it: one parts store, two repair shops, 30 days, and jobs entered by hand. I would stop if both shops go back to their old way within two weeks, or if the store wins no more extra parts than before.
 
-Still missing: a check that the part fits the car, hosting, and a real connection to shop software, which is simulated here.
+Still missing: a check that the part fits the car, hosting, a page to enter jobs by hand, and a real connection to shop software, which is simulated here.
 
 ## How I worked
 
-I chose the problem, the scope, the rules and what to leave out, and I tried it on the real store. Claude, an AI assistant, wrote the code and the tests, and helped me write these pages.
+I chose the problem, the scope, the rules and what to leave out, and I tried it on the development store. Claude, an AI assistant, wrote the code and the tests, and helped me write these pages.
 
 <details>
 <summary><b>For developers</b></summary>
