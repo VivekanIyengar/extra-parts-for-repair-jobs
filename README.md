@@ -2,9 +2,9 @@
 
 **When a repair shop finds more damage, the car owner gets one clear question. Their yes becomes one order at the parts store, once the shop has checked the part.** It is a working Shopify app, tried on a development store. No real shop uses it yet.
 
-<a href="docs/video/extra-parts-demo.mp4"><img src="docs/images/video-cover.jpg" alt="Play the video: the new order #1044 in the parts store’s Shopify" width="640"></a>
+<a href="docs/video/extra-parts-demo.mp4"><img src="docs/images/video-cover.jpg" alt="Play the video: the car owner’s phone, with a photo of the broken sensor and the new total" width="640"></a>
 
-**Video, 5 minutes 41 seconds:** from the shop’s own prices to the order in Shopify. Here the car owner says yes by phone. The recording is cut for length, and private details are covered.
+**Video, 2 minutes 17 seconds, with captions:** from my brake repair to the order in Shopify. In this recording the shop orders at once, without the advisor’s check. It is cut for length, and private details are covered.
 
 ## Why I built it
 
@@ -35,6 +35,8 @@ The manager also named the biggest obstacle: no new portal unless it connects to
 Links for approving repairs are not new. What this adds is what comes after the yes.
 
 <br clear="right">
+
+<img src="docs/images/how-it-works.png" alt="One extra part, three sides, one order. The parts store shows parts, stock and the shop’s price. The mechanic picks the part and adds labor, a photo and a reason. The car owner sees the new total and taps yes. The advisor confirms the part. The parts store gets one order." width="800">
 
 ## Two things I tested before building
 
